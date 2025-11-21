@@ -1,0 +1,21 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Money_Tracking" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Customize your light theme here. -->
+        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    </style>
+
+    <style name="Theme.Money_Tracking" parent="Base.Theme.Money_Tracking" />
+
+    <style name="Theme.Money_Tracking.Splash" parent="Theme.SplashScreen">
+        <!-- Logo splash -->
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_splash</item>
+
+        <!-- Background color -->
+        <item name="windowSplashScreenBackground">@color/splash_primary</item>
+
+        <!-- Setelah splash selesai → pakai tema utama -->
+        <item name="postSplashScreenTheme">@style/Theme.Money_Tracking</item>
+    </style>
+
+</resources>
