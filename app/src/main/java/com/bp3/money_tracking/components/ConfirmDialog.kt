@@ -79,7 +79,6 @@ fun ConfirmDialog(
                         .clip(RoundedCornerShape(Dimens.S12)),
                     onClick = {
                         shouldShowDialog.value = false
-                        onConfirm()
                     },
                     shape = RoundedCornerShape(Dimens.S8),
                     border = BorderStroke(Dimens.S2, border),

@@ -19,20 +19,55 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.bp3.money_tracking.R
 import com.bp3.money_tracking.components.*
+import com.bp3.money_tracking.data.local.entity.CategoryEntity
+import com.bp3.money_tracking.model.TransactionType
+import com.bp3.money_tracking.presentations.category.CategoryViewModel
+import com.bp3.money_tracking.presentations.transaction.TransactionViewModel
 import com.bp3.money_tracking.ui.theme.*
 
 @Composable
 fun EditTransactionScreen(
+    id: String?,
     onSave: () -> Unit = {},
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    transactionViewModel: TransactionViewModel = hiltViewModel(),
+    categoryViewModel: CategoryViewModel = hiltViewModel()
 ) {
-    var type by remember { mutableStateOf("income") }
+
+    LaunchedEffect(id) {
+        transactionViewModel.loadTransactionById(id.toString().toInt())
+    }
+
+    val transactionDetail = transactionViewModel.transactionDetail.collectAsState().value
+    val categoryDetail = categoryViewModel.categoryDetail.collectAsState().value
+    val categories = categoryViewModel.categories.collectAsState().value
+
+    var type by remember { mutableStateOf<TransactionType?>(null) }
     var description by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf<CategoryEntity?>(null) }
     var date by remember { mutableStateOf("") }
+
+    LaunchedEffect(transactionDetail) {
+        transactionDetail?.let { tx ->
+            type = tx.type
+            description = tx.description
+            amount = tx.amount.toString()
+            date = tx.date.toString()
+
+            // Load category dari ID
+            categoryViewModel.loadCategoryById(tx.categoryId.toString().toInt())
+        }
+    }
+
+    LaunchedEffect(categoryDetail) {
+        categoryDetail?.let { cat ->
+            category = cat
+        }
+    }
 
     val shouldShowSaveDialog = remember { mutableStateOf(false) }
     val shouldShowDeleteDialog = remember { mutableStateOf(false) }
@@ -91,17 +126,17 @@ fun EditTransactionScreen(
                     ) {
                         TypeSelectorButton(
                             label = "Pengeluaran",
-                            selected = type == "expense",
+                            selected = type == TransactionType.EXPENSE,
                             activeColor = error500,
-                            onClick = { type = "expense" },
+                            onClick = { },
                             modifier = Modifier.weight(1f)
                         )
 
                         TypeSelectorButton(
                             label = "Pemasukan",
-                            selected = type == "income",
+                            selected = type == TransactionType.INCOME,
                             activeColor = success500,
-                            onClick = { type = "income" },
+                            onClick = { },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -110,7 +145,7 @@ fun EditTransactionScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Keterangan")
 
-                    TextField(
+                    FormField(
                         value = description,
                         onValueChange = { description = it },
                         placeholderText = "Contoh: Makan siang, Gaji Bulanan",
@@ -120,7 +155,7 @@ fun EditTransactionScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Jumlah (Rp)")
 
-                    TextField(
+                    FormField(
                         value = amount,
                         onValueChange = { amount = it },
                         placeholderText = "Contoh: 100000",
@@ -130,18 +165,22 @@ fun EditTransactionScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Kategori")
 
-                    DropdownField(
-                        items = listOf("Makanan", "Transportasi", "Belanja", "Hiburan"),
+                    DropdownField<CategoryEntity?>(
+                        items = categories,
                         selectedItem = category,
-                        onItemSelected = { category = it },
-                        placeholder = "Pilih Kategori"
+                        onItemSelected = { it ->
+                            category = it
+                            type = it?.type
+                        },
+                        placeholder = "Pilih Kategori",
+                        labelMapper = { it?.name ?: "Pilih Kategori" }
                     )
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Tanggal")
 
-                    TextField(
+                    FormField(
                         value = date,
                         onValueChange = { date = it },
                         placeholderText = "11/02/2025",

@@ -9,17 +9,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import com.bp3.money_tracking.screens.TextField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DropdownField(
-    items: List<String>,
-    selectedItem: String,
-    onItemSelected: (String) -> Unit,
+fun <G> DropdownField(
+    items: List<G>,
+    selectedItem: G?,
+    onItemSelected: (G) -> Unit,
     placeholder: String? = null,
-    enabled: Boolean = true
-) {
+    enabled: Boolean = true,
+    labelMapper: (G) -> String
+){
 
     var expanded by remember { mutableStateOf(false) }
 
@@ -28,8 +28,8 @@ fun DropdownField(
         onExpandedChange = { if (enabled) expanded = !expanded }
     ) {
 
-        TextField(
-            value = selectedItem,
+        FormField(
+            value = selectedItem?.let { labelMapper(it) } ?: "",
             onValueChange = { },
             placeholderText = placeholder,
             readOnly = true,
@@ -58,7 +58,7 @@ fun DropdownField(
         ) {
             items.forEach { item ->
                 DropdownMenuItem(
-                    text = { Text(item) },
+                    text = { Text(labelMapper(item)) },
                     onClick = {
                         onItemSelected(item)
                         expanded = false

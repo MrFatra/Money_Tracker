@@ -1,5 +1,6 @@
 package com.bp3.money_tracking.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,30 +16,93 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.bp3.money_tracking.R
 import com.bp3.money_tracking.components.*
+import com.bp3.money_tracking.data.local.entity.CategoryEntity
+import com.bp3.money_tracking.data.local.entity.TransactionEntity
+import com.bp3.money_tracking.model.TransactionType
+import com.bp3.money_tracking.presentations.category.CategoryViewModel
+import com.bp3.money_tracking.presentations.transaction.TransactionViewModel
+import com.bp3.money_tracking.presentations.wallet.WalletViewModel
 import com.bp3.money_tracking.ui.theme.*
+import com.bp3.money_tracking.utils.parseDateToMillis
 
 @Composable
 fun AddTransactionScreen(
-    onSave: () -> Unit = {},
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    categoryViewModel: CategoryViewModel = hiltViewModel(),
+    transactionViewModel: TransactionViewModel = hiltViewModel(),
+    walletViewModel: WalletViewModel = hiltViewModel()
 ) {
-    var type by remember { mutableStateOf("income") }
+    val categories by categoryViewModel.categories.collectAsState()
+
+    val selectedWallet by walletViewModel.selectedWallet.collectAsState()
+
+    var title by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf<TransactionType?>(null) }
     var description by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf<CategoryEntity?>(null) }
     var date by remember { mutableStateOf("") }
 
     val shouldShowDialog = remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
 
     if (shouldShowDialog.value) {
-        ConfirmDialog(title = "Konfirmasi", message = "Apakah Anda yakin ingin melanjutkan?", shouldShowDialog = shouldShowDialog, onConfirm = onSave)
+        ConfirmDialog(
+            title = "Konfirmasi",
+            message = "Apakah Anda yakin ingin melanjutkan?",
+            shouldShowDialog = shouldShowDialog,
+            onConfirm = {
+                if (type == null || description.isEmpty() || amount.isEmpty() || category == null) {
+                    Toast.makeText(
+                        context,
+                        "Silakan isi semua data terlebih dahulu",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    val wallet = selectedWallet
+                    if (wallet == null) {
+                        Toast.makeText(context, "Pilih dompet terlebih dahulu", Toast.LENGTH_SHORT)
+                            .show()
+                    } else {
+                        val parsedAmount = amount.toDoubleOrNull()
+                        val parsedDate = parseDateToMillis(date)
+
+                        if (parsedAmount == null || parsedDate == null) {
+                            Toast.makeText(
+                                context,
+                                "Jumlah atau tanggal tidak valid",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            val newTransaction = TransactionEntity(
+                                type = type ?: TransactionType.EXPENSE,
+                                amount = parsedAmount,
+                                date = parsedDate,
+                                categoryId = category?.id,
+                                title = title,
+                                description = description,
+                                walletId = wallet.id
+                            )
+                            transactionViewModel.addTransaction(newTransaction)
+                            Toast.makeText(
+                                context,
+                                "Transaksi baru berhasil ditambahkan",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+            }
+        )
     }
 
     Column(
@@ -74,26 +138,36 @@ fun AddTransactionScreen(
                     ) {
                         TypeSelectorButton(
                             label = "Pengeluaran",
-                            selected = type == "expense",
+                            selected = type == TransactionType.EXPENSE,
                             activeColor = error500,
-                            onClick = { type = "expense" },
+                            onClick = { },
                             modifier = Modifier.weight(1f)
                         )
 
                         TypeSelectorButton(
                             label = "Pemasukan",
-                            selected = type == "income",
+                            selected = type == TransactionType.INCOME,
                             activeColor = success500,
-                            onClick = { type = "income" },
+                            onClick = {},
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
+                    LabelText("Judul")
+
+                    FormField(
+                        value = title,
+                        onValueChange = { title = it },
+                        placeholderText = "Contoh: Makan siang, Gaji Bulanan",
+                    )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Keterangan")
 
-                    TextField(
+                    FormField(
                         value = description,
                         onValueChange = { description = it },
                         placeholderText = "Contoh: Makan siang, Gaji Bulanan",
@@ -103,7 +177,7 @@ fun AddTransactionScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Jumlah (Rp)")
 
-                    TextField(
+                    FormField(
                         value = amount,
                         onValueChange = { amount = it },
                         placeholderText = "Contoh: 100000",
@@ -113,18 +187,22 @@ fun AddTransactionScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Kategori")
 
-                    DropdownField(
-                        items = listOf("Makanan", "Transportasi", "Belanja", "Hiburan"),
+                    DropdownField<CategoryEntity?>(
+                        items = categories,
                         selectedItem = category,
-                        onItemSelected = { category = it },
-                        placeholder = "Pilih Kategori"
+                        onItemSelected = { it ->
+                            category = it
+                            type = it?.type
+                        },
+                        placeholder = "Pilih Kategori",
+                        labelMapper = { it?.name ?: "Pilih Kategori" }
                     )
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Tanggal")
 
-                    TextField(
+                    FormField(
                         value = date,
                         onValueChange = { date = it },
                         placeholderText = "11/02/2025",

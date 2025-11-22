@@ -14,18 +14,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.bp3.money_tracking.components.BottomNavigationBar
 import com.bp3.money_tracking.components.FAB
 import com.bp3.money_tracking.components.Header
+import com.bp3.money_tracking.presentations.wallet.WalletViewModel
 import com.bp3.money_tracking.routes.AppNavGraph
 import com.bp3.money_tracking.routes.Route
 import com.bp3.money_tracking.ui.theme.Money_TrackingTheme
+import com.bp3.money_tracking.utils.currencyFormatter
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,7 +52,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(walletViewModel: WalletViewModel = hiltViewModel()) {
+
+    val walletState = walletViewModel.selectedWallet.collectAsState().value
+
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -60,10 +69,12 @@ fun MainScreen() {
                 exit = slideOutVertically(targetOffsetY = { -it })
             ) {
                 when (currentRoute) {
-                    Route.HOME -> Header(title = "Total Saldo", subtitle = 18000000)
+                    Route.HOME -> Header(title = "${walletState?.name}", subtitle = currencyFormatter(walletState?.balance ?: 0.0))
                     Route.FINANCE_SUMMARY -> Header(title = "Ringkasan", subtitle = "Keuangan")
                     Route.ADD_TRANSACTION -> Header(title = "Tambah", subtitle = "Transaksi")
                     Route.EDIT_TRANSACTION -> Header(title = "Edit", subtitle = "Transaksi")
+                    Route.ADD_CATEGORY -> Header(title = "Tambah", subtitle = "Kategori")
+                    Route.ADD_WALLET -> Header(title = "Tambah", subtitle = "Dompet")
                 }
             }
         },

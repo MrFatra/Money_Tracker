@@ -27,7 +27,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.bp3.money_tracking.R
 import com.bp3.money_tracking.components.ConfirmDialog
+import com.bp3.money_tracking.components.DropdownField
+import com.bp3.money_tracking.components.FormField
 import com.bp3.money_tracking.components.LabelText
+import com.bp3.money_tracking.components.TypeSelectorButton
 import com.bp3.money_tracking.ui.theme.*
 
 @Composable
@@ -96,7 +99,7 @@ fun ReadTransactionScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Keterangan")
 
-                    TextField(
+                    FormField(
                         value = description,
                         onValueChange = { description = it },
                         placeholderText = "Contoh: Makan siang, Gaji Bulanan",
@@ -107,7 +110,7 @@ fun ReadTransactionScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Jumlah (Rp)")
 
-                    TextField(
+                    FormField(
                         value = amount,
                         onValueChange = { amount = it },
                         placeholderText = "Contoh: 100000",
@@ -123,14 +126,15 @@ fun ReadTransactionScreen(
                         selectedItem = category,
                         onItemSelected = { category = it },
                         placeholder = "Pilih Kategori",
-                        enabled = false
+                        enabled = false,
+                        labelMapper = { it }
                     )
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
                     LabelText("Tanggal")
 
-                    TextField(
+                    FormField(
                         value = date,
                         onValueChange = { date = it },
                         placeholderText = "11/02/2025",
@@ -150,118 +154,5 @@ fun ReadTransactionScreen(
                 }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DropdownField(
-    items: List<String>,
-    selectedItem: String,
-    onItemSelected: (String) -> Unit,
-    placeholder: String? = null,
-    enabled: Boolean = true
-) {
-
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { if (enabled) expanded = !expanded }
-    ) {
-
-        TextField(
-            value = selectedItem,
-            onValueChange = { },
-            placeholderText = placeholder,
-            readOnly = true,
-            modifier = Modifier.menuAnchor(),
-            trailingIcon = {
-                val rotation by animateFloatAsState(
-                    targetValue = if (expanded) 180f else 0f,
-                    animationSpec = tween(
-                        durationMillis = 300,
-                        easing = FastOutSlowInEasing
-                    )
-                )
-
-                Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = null,
-                    modifier = Modifier.rotate(rotation)
-                )
-            }
-        )
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.exposedDropdownSize()
-        ) {
-            items.forEach { item ->
-                DropdownMenuItem(
-                    text = { Text(item) },
-                    onClick = {
-                        onItemSelected(item)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun TextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    placeholderText: String? = null,
-    readOnly: Boolean = false,
-    trailingIcon: @Composable (() -> Unit)? = null,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        placeholder = { Text(placeholderText ?: "", color = textForeground) },
-        readOnly = readOnly,
-        modifier = modifier.fillMaxWidth(),
-        trailingIcon = trailingIcon,
-        colors = OutlinedTextFieldDefaults.colors(
-            cursorColor = secondary,
-            unfocusedBorderColor = border,
-            unfocusedContainerColor = formBackground,
-            focusedBorderColor = border,
-            focusedContainerColor = formBackground
-        ),
-        shape = RoundedCornerShape(Dimens.S12),
-    )
-}
-
-@Composable
-private fun TypeSelectorButton(
-    label: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    activeColor: Color = Color.Black,
-    onClick: () -> Unit,
-    enabled: Boolean = true
-) {
-    Button(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(Dimens.S10),
-        border = BorderStroke(if (!selected) Dimens.S2 else 0.dp, border),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) activeColor else Color.White,
-            contentColor = if (selected) Color.White else Color.Black,
-        ),
-        enabled = enabled
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) Color.White else Color.Black
-        )
     }
 }
