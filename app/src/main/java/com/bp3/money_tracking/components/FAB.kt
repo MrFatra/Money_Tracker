@@ -7,21 +7,17 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddBox
 import androidx.compose.material.icons.filled.AddCard
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Wallet
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
@@ -39,13 +35,14 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.bp3.money_tracking.presentations.category.CategoryViewModel
 import com.bp3.money_tracking.presentations.wallet.WalletViewModel
 import com.bp3.money_tracking.routes.Route
 import com.bp3.money_tracking.ui.theme.Dimens
 import com.bp3.money_tracking.ui.theme.surface
+import com.bp3.money_tracking.utils.currencyFormatter
 
 data class FABItem(
     val icon: ImageVector,
@@ -79,14 +76,21 @@ fun FAB(
             label = "Dompet Baru",
             onClick = { navController.navigate(Route.ADD_WALLET) }),
         FABItem(
-            icon = Icons.Filled.Wallet,
+            icon = Icons.Filled.CurrencyExchange,
             label = "Ganti Dompet",
             onClick = {
                 isExpanded = false
                 showBottomSheet = true
             })
     )
+
     val itemCount = items.size
+
+    val rotation by animateFloatAsState(
+        targetValue = if (isExpanded) 90f else 0f,
+        animationSpec = tween(durationMillis = 300),
+        label = "menu_rotation"
+    )
 
     Column(horizontalAlignment = Alignment.End) {
 
@@ -129,7 +133,9 @@ fun FAB(
             shape = CircleShape
         ) {
             Icon(
-                Icons.Filled.Menu, contentDescription = "Menu",
+                Icons.Filled.Apps,
+                contentDescription = "Menu",
+                modifier = Modifier.rotate(rotation)
             )
         }
     }
@@ -150,7 +156,7 @@ fun FAB(
             wallets.forEach { wallet ->
                 ListTile(
                     title = wallet.name,
-                    subtitle = "Saldo: " + wallet.balance.toString(),
+                    subtitle = currencyFormatter(wallet.balance),
                     isSelected = wallet.id == selectedWallet?.id,
                     onClick = {
                         walletViewModel.setSelectedWallet(wallet)

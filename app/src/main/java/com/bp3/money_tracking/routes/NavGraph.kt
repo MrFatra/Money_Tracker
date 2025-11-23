@@ -97,11 +97,15 @@ fun AppNavGraph(navController: NavHostController, modifier: Modifier = Modifier)
             val transactionId = backStackEntry.arguments?.getString("id")
 
             if (transactionId != null) {
-            EditTransactionScreen(
-                id = transactionId,
-                onBack = {
-                navController.popBackStack()
-            })
+                EditTransactionScreen(
+                    id = transactionId,
+                    onBack = {
+                        navController.popBackStack()
+                    },
+                    onDelete = {
+                        navController.popBackStack()
+                    }
+                )
             } else {
                 navController.popBackStack()
             }

@@ -71,4 +71,8 @@ class TransactionViewModel @Inject constructor(
     fun deleteTransaction(tx: TransactionEntity) = viewModelScope.launch {
         transactionRepository.deleteTransaction(tx)
     }
+    
+    fun clearTransactions() {
+        _transactions.value = emptyList()
+    }
 }

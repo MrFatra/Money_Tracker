@@ -13,7 +13,12 @@ fun parseDateToMillis(dateString: String): Long? {
     }
 }
 
-fun formatMillisToDate(millis: Long): String {
+fun formatMillisToDateReadable(millis: Long): String {
     val formatter = SimpleDateFormat("d MMM yyyy", Locale("id", "ID"))
+    return formatter.format(Date(millis))
+}
+
+fun formatMillisToDateForm(millis: Long): String {
+    val formatter = SimpleDateFormat("dd/MM/yyyy", Locale("id", "ID"))
     return formatter.format(Date(millis))
 }

@@ -16,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -54,7 +55,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen(walletViewModel: WalletViewModel = hiltViewModel()) {
 
-    val walletState = walletViewModel.selectedWallet.collectAsState().value
+    val selectedWallet by walletViewModel.selectedWallet.collectAsState()
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -69,7 +70,7 @@ fun MainScreen(walletViewModel: WalletViewModel = hiltViewModel()) {
                 exit = slideOutVertically(targetOffsetY = { -it })
             ) {
                 when (currentRoute) {
-                    Route.HOME -> Header(title = "${walletState?.name}", subtitle = currencyFormatter(walletState?.balance ?: 0.0))
+                    Route.HOME -> Header(title = selectedWallet?.name ?: "-", subtitle = currencyFormatter(selectedWallet?.balance ?: 0.0))
                     Route.FINANCE_SUMMARY -> Header(title = "Ringkasan", subtitle = "Keuangan")
                     Route.ADD_TRANSACTION -> Header(title = "Tambah", subtitle = "Transaksi")
                     Route.EDIT_TRANSACTION -> Header(title = "Edit", subtitle = "Transaksi")
