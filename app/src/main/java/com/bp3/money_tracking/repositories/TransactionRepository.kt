@@ -19,6 +19,8 @@ class TransactionRepository @Inject constructor(
 
     suspend fun getTransactionById(id: Int): TransactionEntity? = transactionDao.getById(id)
 
+    fun sumByType(type: TransactionType): Flow<Double?> = transactionDao.sumByType(type)
+
     fun getTransactionsByDateRange(startDate: Long, endDate: Long): Flow<List<TransactionEntity>> =
         transactionDao.getByDateRange(startDate, endDate)
 

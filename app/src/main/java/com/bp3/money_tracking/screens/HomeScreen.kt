@@ -51,8 +51,6 @@ fun HomeScreen(
 
         items(transactions.size) { index ->
             val transaction = transactions[index]
-            Log.d("transaction wallet id", "Transaction wallet id: ${transaction.walletId}")
-            Log.d("selected wallet id", "selected wallet id: ${selectedWallet?.id}")
             Box(
                 modifier = Modifier.clickable {
                     navController.navigate("edit_transaction/${transaction.id}")

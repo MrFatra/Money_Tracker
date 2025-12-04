@@ -1,8 +1,10 @@
 package com.bp3.money_tracking.presentations.transaction
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bp3.money_tracking.data.local.entity.TransactionEntity
+import com.bp3.money_tracking.model.TransactionType
 import com.bp3.money_tracking.repositories.TransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,14 +27,39 @@ class TransactionViewModel @Inject constructor(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
 
+    private val _sumIncome = MutableStateFlow<Double>(0.0)
+    val sumIncome: StateFlow<Double> = _sumIncome
+
+    private val _sumExpense = MutableStateFlow<Double>(0.0)
+    val sumExpense: StateFlow<Double> = _sumExpense
+
     init {
         loadAllTransactions()
+        sumByIncome()
+        sumByExpense()
     }
 
     private fun loadAllTransactions() = viewModelScope.launch {
         _isLoading.value = true
-        transactionRepository.getAllTransactions().collectLatest {
-            _transactions.value = it
+        transactionRepository.getAllTransactions().collectLatest { list ->
+            Log.d("CHECK", list.joinToString { "${it.id} - ${it.type}" })
+            _transactions.value = list
+            _isLoading.value = false
+        }
+    }
+
+    fun sumByIncome() = viewModelScope.launch {
+        _isLoading.value = true
+        transactionRepository.sumByType(TransactionType.INCOME).collectLatest {
+            _sumIncome.value = it ?: 0.0
+            _isLoading.value = false
+        }
+    }
+
+    fun sumByExpense() = viewModelScope.launch {
+        _isLoading.value = true
+        transactionRepository.sumByType(TransactionType.EXPENSE).collectLatest {
+            _sumExpense.value = it ?: 0.0
             _isLoading.value = false
         }
     }
@@ -71,7 +98,7 @@ class TransactionViewModel @Inject constructor(
     fun deleteTransaction(tx: TransactionEntity) = viewModelScope.launch {
         transactionRepository.deleteTransaction(tx)
     }
-    
+
     fun clearTransactions() {
         _transactions.value = emptyList()
     }

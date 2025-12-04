@@ -42,7 +42,7 @@ enum class TransactionSummaryType {
 
 @Composable
 fun TransactionSummaryCard(
-    title: String, amount: Long, type: TransactionSummaryType
+    title: String, amount: Double, type: TransactionSummaryType
 ) {
     Money_TrackingTheme(MaterialTheme.colorScheme.primary) {
 

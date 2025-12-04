@@ -17,13 +17,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.bp3.money_tracking.ui.theme.Dimens
 import com.bp3.money_tracking.ui.theme.border
+import com.bp3.money_tracking.ui.theme.error900
 import com.bp3.money_tracking.ui.theme.success900
 import com.bp3.money_tracking.ui.theme.surface
 import com.bp3.money_tracking.ui.theme.textForeground
 import com.bp3.money_tracking.utils.currencyFormatter
 
 @Composable
-fun SummaryStatusCard() {
+fun SummaryStatusCard(income: Double, expense: Double) {
+
+    val diff = income - expense
+    val statusColor = if (diff > 0) success900 else error900
+    val statusText = if (diff > 0) "Surplus" else "Defisit"
+
     Box(
         modifier = Modifier
             .background(surface)
@@ -42,7 +48,7 @@ fun SummaryStatusCard() {
                 horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()
             ) {
                 MediumText("Selisih")
-                SmallText(currencyFormatter(6455000), color = success900)
+                SmallText(currencyFormatter(income - expense), color = statusColor)
 
             }
 
@@ -62,7 +68,7 @@ fun SummaryStatusCard() {
                 horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()
             ) {
                 MediumText("Status")
-                SmallText("Surplus", color = success900)
+                SmallText(statusText, color = statusColor)
             }
         }
     }

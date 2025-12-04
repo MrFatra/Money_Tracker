@@ -14,11 +14,9 @@ val text = Color(0xFF444444)
 val formBackground = Color(0xFFFAFAFA)
 
 val textHeader = Color(0xFFFFFFFF)
-val textForeground = Color(0xFFABABAB)
+val textForeground = Color(0xFF808080)
 
 val border = Color(0xFFE9E9E9)
-
-val formForeground = Color(0xFFE9E9E9)
 
 val info50 = Color(0xFFE6EFFF)
 val info500 = Color(0xFF3777ED)
